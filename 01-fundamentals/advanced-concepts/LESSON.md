@@ -8,6 +8,91 @@ Think of TypeScript's advanced features not just as ways to describe data, but a
 
 ### Deconstructing Advanced Type Features
 
+#### Type Guards and Narrowing: Ensuring Type Safety
+
+Type guards are expressions that perform a runtime check that guarantees the type in some scope. Writing type guards is a way of informing the TypeScript compiler about the type of a value.
+
+**`typeof` Type Guard:**
+```typescript
+function doSomething(x: string | number) {
+  if (typeof x === 'string') {
+    // TypeScript knows x is a string here
+    console.log(x.toUpperCase());
+  } else {
+    // TypeScript knows x is a number here
+    console.log(x.toFixed(2));
+  }
+}
+```
+
+**`instanceof` Type Guard:**
+`instanceof` is similar to `typeof` but works with classes.
+```typescript
+class Foo { foo = 1; }
+class Bar { bar = 2; }
+
+function doStuff(arg: Foo | Bar) {
+  if (arg instanceof Foo) {
+    // TypeScript knows arg is Foo here
+    console.log(arg.foo);
+  } else {
+    // TypeScript knows arg is Bar here
+    console.log(arg.bar);
+  }
+}
+```
+
+**Custom Type Guards with `is`:**
+You can define a function whose return type is a type predicate.
+
+```typescript
+interface Fish { swim: () => void; }
+interface Bird { fly: () => void; }
+
+function isFish(pet: Fish | Bird): pet is Fish {
+  return (pet as Fish).swim !== undefined;
+}
+
+function move(pet: Fish | Bird) {
+  if (isFish(pet)) {
+    // TypeScript knows pet is a Fish here
+    pet.swim();
+  } else {
+    // TypeScript knows pet is a Bird here
+    pet.fly();
+  }
+}
+```
+
+**Discriminated Unions:**
+This pattern is incredibly useful for creating distinguishable types that can be narrowed with a `switch` statement. It involves creating a common property (the discriminant) which is a literal type.
+
+```typescript
+interface Square {
+  kind: "square";
+  size: number;
+}
+
+interface Rectangle {
+  kind: "rectangle";
+  width: number;
+  height: number;
+}
+
+type Shape = Square | Rectangle;
+
+function area(s: Shape) {
+  switch (s.kind) {
+    case "square":
+      // TypeScript knows s is a Square here
+      return s.size * s.size;
+    case "rectangle":
+      // TypeScript knows s is a Rectangle here
+      return s.width * s.height;
+  }
+}
+```
+
 #### Mapped Types: Transforming Shapes
 
 Mapped types are like `Array.prototype.map`, but for types. They iterate over the properties of a type and transform them.
